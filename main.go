@@ -8,7 +8,7 @@ import (
 func main() {
 	go InitListen(8080)
 	data, _ := os.ReadFile("./example.torrent")
-	Decode(data)
+	Torrent = Decode(data)
 	hashBytes := sha1.Sum(data[InfoStart:InfoEnd])
 	SendReq(string(hashBytes[:]), Torrent.Announce, 8080)
 

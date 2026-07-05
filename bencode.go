@@ -19,22 +19,36 @@ type TorrentStruct struct {
 	Info     Info
 }
 type Info struct {
-	Files       []Files
-	Length      int
-	Name        string
-	PieceLength int
-	Pieces      string
+	Files       []Files `json:"files"`
+	Length      int     `json:"length"`
+	Name        string  `json:"name"`
+	PieceLength int     `json:"piece length"`
+	Pieces      string  `json:"pieces"`
 }
 type Files struct {
-	Length int
-	Path   string
+	Length int      `json:"length"`
+	Path   []string `json:"path"`
 }
 
-func Decode(data []byte) {
+func Decode(data []byte) TorrentStruct {
 	val, _ := DecodeDict(data, 0)
+
+	var rawPieces string
+	infoDict, ok := val["info"].(map[string]any)
+	if ok {
+		if p, ok := infoDict["pieces"].(string); ok {
+			rawPieces = p
+		}
+	}
 	valbytes, _ := json.Marshal(val)
-	err := json.Unmarshal(valbytes, &Torrent)
-	fmt.Println(Torrent.Info.Files, err)
+	var tor TorrentStruct
+	err := json.Unmarshal(valbytes, &tor)
+	if rawPieces != "" {
+		tor.Info.Pieces = rawPieces
+	}
+
+	fmt.Println(tor.Info.Files, err)
+	return tor
 }
 
 func FindType(data []byte, start int) (any, int) {
